@@ -37,9 +37,9 @@
 <!-- 3 older backlog issue(s) in .along/ISSUES/; run 'along issue list --compact' -->
 
 ## Done (recent)
-- [x] `(bug)` [signin-ensure-drops-query](ISSUES/done/bug--signin-ensure-drops-query.md)
-- [x] `(docs)` [recipes-cookbook](ISSUES/done/docs--recipes-cookbook.md)
-- [x] `(bug)` [docs-build-adr-tag](ISSUES/done/bug--docs-build-adr-tag.md)
-- [x] `(task)` [adopt-dev-config](ISSUES/done/task--adopt-dev-config.md)
-- [x] `(feat)` [validation-ergonomics](ISSUES/done/feat--validation-ergonomics.md)
+- [x] `(bug)` [signin-ensure-drops-query](ISSUES/done/2026/11/bug--signin-ensure-drops-query.md)
+- [x] `(docs)` [recipes-cookbook](ISSUES/done/2026/11/docs--recipes-cookbook.md)
+- [x] `(bug)` [docs-build-adr-tag](ISSUES/done/2026/11/bug--docs-build-adr-tag.md)
+- [x] `(task)` [adopt-dev-config](ISSUES/done/2026/11/task--adopt-dev-config.md)
+- [x] `(feat)` [validation-ergonomics](ISSUES/done/2026/11/feat--validation-ergonomics.md)
 <!-- 54 older completed issue(s) archived in .along/ISSUES/done/ -->
