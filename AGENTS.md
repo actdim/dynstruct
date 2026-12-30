@@ -652,6 +652,14 @@ const reload = () => c.run(async () => { m.items = await fetchItems(); });
 - Reuse existing component structures rather than creating parallel incompatible patterns.
 - In `view`, render all children with a **Capitalized** name: `<c.children.Name />`. This is a JSX shortcut - instead of `<c.children.avatarView.View />` you write `<c.children.AvatarView />`. For full dynstruct component children (`ComponentStruct` types) the camelCase name additionally exposes the full component instance (`c.children.avatarView.model`, `c.children.avatarView.effects`). For `React.FC` and factory function children only the Capitalized JSX shortcut exists - these are lightweight fragments without their own model.
 
+## Server Rendering Rules
+
+- Components rendered on the server get data, texts and the language through `params`; `onReady` loads only what is missing.
+- No `window`, `navigator`, storage, current time or random value in the hook-constructor or `view`: the first browser render must equal the server one.
+- Server: a new bus for every render. Browser: one bus for all islands, passed with `ComponentContextProvider`.
+- `toReact` components are JSX tags only in the island file; below it use `def.children`.
+- Details and an example: `docs/topic--04-react-integration.md`, "Server-Side Rendering".
+
 ## File and Story Conventions
 
 - Framework internals: `src/componentModel/*`
