@@ -384,56 +384,15 @@ To prevent memory leaks across concurrent HTTP requests in Node.js, `enableStati
 Server rendering via `renderToString` executes only the synchronous component constructor and render function. Mount effects (`onReady`, `onLayoutReady`), background effects (`effects`), and message bus subscriptions do not run on the server:
 - Components intended for SSR must accept their initial server data synchronously through initial `params` (e.g. `<ArticleList items={serverLoadedItems} />`).
 - Asynchronous data fetching inside `effects` or `onReady` remains dormant during SSR and activates only after client-side hydration.
+- In `onReady` load only what `params` did not supply; then one component works with and without a server.
+- The initial value of a state prop is what the server HTML shows, so it must make sense without JavaScript.
 
 ### 4. Deterministic Component IDs and Hydration Safety
 
 Sequential component IDs (`context.getNextId`) increment per component type. If conditional rendering diverges between server and client trees, sequential indices can shift, causing React Hydration Mismatch warnings:
 - Provide explicit `$id` or `$key` params on SSR-rendered components (e.g. `<UserCard $key="profile-header" />`) for deterministic IDs across server and client.
 - Alternatively, supply a custom deterministic generator via `<ComponentContextProvider value={{ getNextId: (type) => ... }}>`.
-
-### 5. Rules for Components Rendered on the Server
-
-1. **Pass the data in, load the rest later.** The page asks for the data over its bus before the render and passes the
-   result in `params`. The component loads in `onReady` only what the server did not give it, so one component works on a
-   server page and inside a client-only application.
-2. **The first browser render equals the server one.** Do not read `window`, `navigator`, `localStorage`, the current time
-   or a random value in the hook-constructor or in `view`. Read them in `onReady` and put the result into a model prop.
-   The initial value of a state prop is what a visitor without JavaScript should see (`'unavailable'`, not `'loading'`).
-3. **Texts and the language come through `params`.** A process serves requests in several languages at once, so a global
-   i18n instance cannot say which one this render needs.
-4. **One bus per render on the server, one bus for the page in the browser.** Pass it with `ComponentContextProvider` in
-   the wrapper of the island. Islands do not share a React context; they talk only over the bus.
-5. **Native state stays native.** An element that works before its script starts (`<details>`, an uncontrolled input) is
-   not bound to a model prop: hydration would reset what the visitor has already done. Change it from an action.
-6. **No script for a static component.** A component without events and state is rendered without a `client:*` directive;
-   it costs the visitor nothing.
-7. **The island is the boundary.** `toReact` components appear as JSX tags only in the island file; everything below it is
-   composed through `def.children` as usual.
-
-```tsx
-// islands/PlansIsland.tsx - the boundary with Astro
-export const PlansIsland = (props: PlansParams) => (
-    <SiteProvider>
-        <PlansPanel {...props} />
-    </SiteProvider>
-);
-
-// structs/plansPanel.tsx
-events: {
-    onReady: async () => {
-        if (!m.plans) {
-            await m.loadPlans(); // the server had no data
-        }
-    },
-},
-```
-
-```astro
----
-const plans = await loadPlans(); // over the bus of this render
----
-<PlansIsland client:load plans={plans} texts={t.pricing} locale={locale} />
-```
+- Do not read `window`, `navigator`, storage, the current time or a random value in the hook-constructor or in `view`: the first client render must equal the server one. Read them in `onReady` and write the result to a model prop.
 
 ---
 

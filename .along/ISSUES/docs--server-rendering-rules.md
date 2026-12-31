@@ -15,13 +15,12 @@ related: []
 
 # Rules for server rendering (SSR)
 
-The landing page of an application is rendered on the server with Astro. The document described how the library behaves
-there, but had no rules for authors of components.
+The document described how the library behaves during SSR, but not what an author of a component must avoid.
 
 ## Requirements
-- REQ-1: `docs/topic--04-react-integration.md` MUST say how a component gets data, texts and the language on the server, what must not be read in the first render, how islands share one bus, and MUST contain an example.
+- REQ-1: The SSR section of `docs/topic--04-react-integration.md` MUST say what a component must not read in the first render and what `onReady` loads.
 - REQ-2: `AGENTS.md` MUST contain the short version.
 
 ## Acceptance Criteria
-- [x] Both documents say it, links work
+- [x] The documents say it, links work, nothing refers to a particular application
 - [x] No code changes, so there are no tests

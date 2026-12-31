@@ -986,6 +986,12 @@ const reload = () => c.run(async () => { m.items = await fetchItems(); });
 - Reuse existing component structures rather than creating parallel incompatible patterns.
 - In `view`, render all children with a **Capitalized** name: `<c.children.Name />`. This is a JSX shortcut - instead of `<c.children.avatarView.View />` you write `<c.children.AvatarView />`. For full dynstruct component children (`ComponentStruct` types) the camelCase name additionally exposes the full component instance (`c.children.avatarView.model`, `c.children.avatarView.effects`). For `React.FC` and factory function children only the Capitalized JSX shortcut exists - these are lightweight fragments without their own model.
 
+## Server Rendering Rules
+
+- `onReady`, `effects` and bus subscriptions do not run on the server: pass the data in `params`; `onReady` loads only what is missing.
+- No `window`, `navigator`, storage, current time or random value in the hook-constructor or `view`: the first client render must equal the server one.
+- Details: `docs/topic--04-react-integration.md`, "Server-Side Rendering".
+
 ## File and Story Conventions
 
 - Framework internals: `src/componentModel/*`
@@ -2509,12 +2515,15 @@ To prevent memory leaks across concurrent HTTP requests in Node.js, `enableStati
 Server rendering via `renderToString` executes only the synchronous component constructor and render function. Mount effects (`onReady`, `onLayoutReady`), background effects (`effects`), and message bus subscriptions do not run on the server:
 - Components intended for SSR must accept their initial server data synchronously through initial `params` (e.g. `<ArticleList items={serverLoadedItems} />`).
 - Asynchronous data fetching inside `effects` or `onReady` remains dormant during SSR and activates only after client-side hydration.
+- In `onReady` load only what `params` did not supply; then one component works with and without a server.
+- The initial value of a state prop is what the server HTML shows, so it must make sense without JavaScript.
 
 ### 4. Deterministic Component IDs and Hydration Safety
 
 Sequential component IDs (`context.getNextId`) increment per component type. If conditional rendering diverges between server and client trees, sequential indices can shift, causing React Hydration Mismatch warnings:
 - Provide explicit `$id` or `$key` params on SSR-rendered components (e.g. `<UserCard $key="profile-header" />`) for deterministic IDs across server and client.
 - Alternatively, supply a custom deterministic generator via `<ComponentContextProvider value={{ getNextId: (type) => ... }}>`.
+- Do not read `window`, `navigator`, storage, the current time or a random value in the hook-constructor or in `view`: the first client render must equal the server one. Read them in `onReady` and write the result to a model prop.
 
 ---
 

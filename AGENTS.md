@@ -654,11 +654,9 @@ const reload = () => c.run(async () => { m.items = await fetchItems(); });
 
 ## Server Rendering Rules
 
-- Components rendered on the server get data, texts and the language through `params`; `onReady` loads only what is missing.
-- No `window`, `navigator`, storage, current time or random value in the hook-constructor or `view`: the first browser render must equal the server one.
-- Server: a new bus for every render. Browser: one bus for all islands, passed with `ComponentContextProvider`.
-- `toReact` components are JSX tags only in the island file; below it use `def.children`.
-- Details and an example: `docs/topic--04-react-integration.md`, "Server-Side Rendering".
+- `onReady`, `effects` and bus subscriptions do not run on the server: pass the data in `params`; `onReady` loads only what is missing.
+- No `window`, `navigator`, storage, current time or random value in the hook-constructor or `view`: the first client render must equal the server one.
+- Details: `docs/topic--04-react-integration.md`, "Server-Side Rendering".
 
 ## File and Story Conventions
 
