@@ -5,5 +5,10 @@ packages:
   - .
   - demo
 
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true
+  '@swc/core': true
+
+autoInstallPeers: false
+linkWorkspacePackages: true
+preferWorkspacePackages: true
